@@ -2,7 +2,7 @@
 
 适用于湖南工学院 Dr.COM/ePortal 校园网的自动认证项目，包含 Windows 客户端、OpenWrt 手动部署版本和 LuCI 图形化插件。程序默认每 30 秒检查一次网络状态，掉线后自动重新认证；OpenWrt 服务支持开机自启动。
 
-本项目根据湖南工学院润泽区域校园网的实际请求编写。其他学校、网关地址或 Dr.COM 版本可能需要重新抓包适配。
+本项目根据湖南工学院润泽区域校园网的实际请求编写。
 
 ## 目录结构
 
@@ -39,7 +39,6 @@
 | 手机端 | `,1,` | `terminal_type=2`、`login_t=4`、手机 User-Agent |
 | 电脑端 | `,0,` | `terminal_type=1`、`login_t=0`、电脑 User-Agent |
 
-如果账号允许一台手机和一台电脑同时在线，路由器通常应选择“手机端”，电脑直连校园网时选择电脑端。
 
 ## Windows 使用
 
@@ -128,7 +127,7 @@ CAMPUS_INTERVAL='30'
 CAMPUS_TIMEOUT='10'
 ```
 
-`CAMPUS_SUFFIX` 按账号运营商填写；校园网直连账号使用 `CAMPUS_SUFFIX=''`。`CAMPUS_DEVICE_MODE` 使用 `mobile` 模拟手机端，使用 `pc` 模拟电脑端。不要再填写旧版的 `CAMPUS_TERMINAL_TYPE` 或 `CAMPUS_USER_AGENT`。
+`CAMPUS_SUFFIX` 按账号运营商填写；校园网直连账号使用 `CAMPUS_SUFFIX=''`，联通使用CAMPUS_SUFFIX='@unicom'，移动使用CAMPUS_SUFFIX='@cmcc'，电信使用CAMPUS_SUFFIX='@telecom'。`CAMPUS_DEVICE_MODE` 使用 `mobile` 模拟手机端，使用 `pc` 模拟电脑端。
 
 启用并启动服务：
 
@@ -180,9 +179,9 @@ opkg install /tmp/luci-app-campus-autologin_*.ipk
 
 如果 `IPK_PATH` 为空，说明插件尚未成功编译；请先检查编译输出和目标架构。
 
-#### 只支持 `apk` 的固件
+#### 使用 `apk` 的固件
 
-必须使用与路由器版本、目标架构一致的 OpenWrt SDK 或源码环境重新编译，不能把 `.ipk` 直接改名为 `.apk`：
+编译并安装生成的 `.apk`：
 
 ```sh
 make package/luci-app-campus-autologin/compile V=s
@@ -213,9 +212,7 @@ apk --print-arch
 5. 点击“保存并应用”。启用自动认证后，插件会配置并启动 `campus-login` 服务。
 6. 页面下方可以查看服务状态和最近认证日志；“立即登录”可以手动触发一次认证。
 
-插件使用 procd 常驻服务，支持开机自启动。插件项目地址显示在页面底部：
-
-[https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin)
+插件使用 procd 常驻服务，支持开机自启动。
 
 ## 免责声明
 
