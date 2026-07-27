@@ -165,6 +165,8 @@ make menuconfig
 LuCI -> Applications -> luci-app-campus-autologin
 ```
 
+#### 使用 `opkg` 的固件
+
 编译并安装生成的 `.ipk`：
 
 ```sh
@@ -177,6 +179,28 @@ opkg install /tmp/luci-app-campus-autologin_*.ipk
 ```
 
 如果 `IPK_PATH` 为空，说明插件尚未成功编译；请先检查编译输出和目标架构。
+
+#### 只支持 `apk` 的固件
+
+必须使用与路由器版本、目标架构一致的 OpenWrt SDK 或源码环境重新编译，不能把 `.ipk` 直接改名为 `.apk`：
+
+```sh
+make package/luci-app-campus-autologin/compile V=s
+APK_PATH="$(find bin -type f -name 'luci-app-campus-autologin_*.apk' | head -n 1)"
+test -n "$APK_PATH"
+scp "$APK_PATH" root@路由器地址:/tmp/
+ssh root@路由器地址
+apk add --allow-untrusted /tmp/luci-app-campus-autologin_*.apk
+```
+
+自编译的本地 `.apk` 通常没有发行版签名，因此需要 `--allow-untrusted`。如果使用的是已配置并信任的软件源，可以省略该参数。安装前可检查固件的包管理器和架构：
+
+```sh
+command -v apk
+apk --print-arch
+```
+
+如果只使用 OpenWrt 手动部署版本，则不需要安装 `.ipk` 或 `.apk`，直接上传 `openwrt-manual` 目录中的三个文件即可。
 
 ### 页面配置
 
