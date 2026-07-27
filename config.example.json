@@ -4,7 +4,7 @@
   "username": "你的校园网账号",
   "password": "",
   "carrier_suffix": "@unicom",
-  "carrier_suffix_fallbacks": ["@lt"],
+  "carrier_suffix_fallbacks": [],
   "protocol_mode": "auto",
   "interval_seconds": 30,
   "request_timeout": 8
