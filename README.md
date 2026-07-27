@@ -1,6 +1,6 @@
 # 湖南工学院校园网自动认证
 
-适用于湖南工学院润泽 Dr.COM/ePortal 校园网的自动认证项目，包含 Windows 客户端、OpenWrt 手动部署版本和 LuCI 图形化插件。程序默认每 30 秒检查一次网络状态，掉线后自动重新认证；OpenWrt 服务支持开机自启动。
+适用于湖南工学院润泽 Dr.COM/ePortal 校园网的自动认证项目，包含 Windows 客户端、OpenWrt 手动部署版本和 LuCI 图形化插件。程序默认每 30 秒检查一次网络状态，掉线后自动重新认证；OpenWrt 服务支持开机自启动。LuCI 插件提供预编译 Release，也可以从源码编译。
 
 ## 目录结构
 
@@ -144,6 +144,36 @@ logread | grep 'lua\['
 ```
 
 ## LuCI 图形化插件
+
+### 直接安装 Release
+
+无需准备 OpenWrt SDK 时，可以从 [Releases](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin/releases/latest) 下载最新的 LuCI 插件安装包。根据路由器固件使用的包管理器选择 `.ipk` 或 `.apk` 文件，并先确认固件架构：
+
+```sh
+# opkg 固件
+opkg print-architecture
+
+# apk 固件
+apk --print-arch
+```
+
+将下载的安装包上传到路由器后安装。`opkg` 固件执行：
+
+```sh
+scp luci-app-campus-autologin_*.ipk root@路由器地址:/tmp/
+ssh root@路由器地址
+opkg install /tmp/luci-app-campus-autologin_*.ipk
+```
+
+`apk` 固件执行：
+
+```sh
+scp luci-app-campus-autologin_*.apk root@路由器地址:/tmp/
+ssh root@路由器地址
+apk add --allow-untrusted /tmp/luci-app-campus-autologin_*.apk
+```
+
+Release 中的本地 `.apk` 通常没有发行版签名，因此安装时需要 `--allow-untrusted`。安装完成后进入 LuCI 的“服务 -> 湖南工学院校园网自动认证”配置账号，并点击“保存并应用”。
 
 ### 编译插件
 
