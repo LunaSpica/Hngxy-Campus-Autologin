@@ -39,7 +39,7 @@
 | 手机端 | `,1,` | `terminal_type=2`、`login_t=4`、手机 User-Agent |
 | 电脑端 | `,0,` | `terminal_type=1`、`login_t=0`、电脑 User-Agent |
 
-如果账号允许一台手机和一台电脑同时在线，路由器通常应选择“手机端”，电脑直连校园网时选择电脑端。设备名额由校园网后台控制，模式选择不保证绕过学校的其他限制。
+如果账号允许一台手机和一台电脑同时在线，路由器通常应选择“手机端”，电脑直连校园网时选择电脑端。
 
 ## Windows 使用
 
@@ -96,7 +96,7 @@ python .\campus_login.py --once
 
 ## OpenWrt 手动部署
 
-该版本只依赖 OpenWrt 自带的 Lua 5.1、`uclient-fetch` 和 `procd`。检查依赖：
+只依赖 OpenWrt 自带的 Lua 5.1、`uclient-fetch` 和 `procd`。检查依赖：
 
 ```sh
 command -v lua
@@ -190,13 +190,6 @@ opkg install /tmp/luci-app-campus-autologin_*.ipk
 插件使用 procd 常驻服务，支持开机自启动。插件项目地址显示在页面底部：
 
 [https://github.com/LunaSpica/Hngxy-Campus-Autologin](https://github.com/LunaSpica/Hngxy-Campus-Autologin)
-
-## 安全说明
-
-- 不要提交真实的 `config.json`、`/etc/campus-login.conf` 或路由器 UCI 配置。
-- OpenWrt 配置文件包含密码，建议保持 `600` 权限。
-- 不要上传 HAR 抓包、认证响应或调试 HTML，它们可能包含账号、会话或认证信息。
-- 仅使用本人或已获授权的校园网账号，并遵守学校网络管理规定。
 
 ## 免责声明
 
