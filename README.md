@@ -147,7 +147,7 @@ logread | grep 'lua\['
 
 ### 直接安装 Release
 
-无需准备 OpenWrt SDK 时，可以从 [Releases](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin/releases/latest) 下载最新的 LuCI 插件安装包。根据路由器固件使用的包管理器选择 `.ipk` 或 `.apk` 文件，并先确认固件架构：
+从 [Releases](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin/releases/latest) 下载最新的 LuCI 插件安装包。根据路由器固件使用的包管理器选择 `.ipk` 或 `.apk` 文件，并先确认固件架构：
 
 ```sh
 # opkg 固件
@@ -173,7 +173,7 @@ ssh root@路由器地址
 apk add --allow-untrusted /tmp/luci-app-campus-autologin_*.apk
 ```
 
-Release 中的本地 `.apk` 通常没有发行版签名，因此安装时需要 `--allow-untrusted`。安装完成后进入 LuCI 的“服务 -> 湖南工学院校园网自动认证”配置账号，并点击“保存并应用”。
+Release 中的本地 `.apk` 通常没有发行版签名，因此安装时需要 `--allow-untrusted`。
 
 ### 编译插件
 
