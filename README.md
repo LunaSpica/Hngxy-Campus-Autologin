@@ -186,7 +186,7 @@ opkg install /tmp/luci-app-campus-autologin_*.ipk
 
 插件使用 procd 常驻服务，支持开机自启动。插件项目地址显示在页面底部：
 
-[https://github.com/LunaSpica/Hngxy-Campus-Autologin](https://github.com/LunaSpica/Hngxy-Campus-Autologin)
+[https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin)
 
 ## 免责声明
 
