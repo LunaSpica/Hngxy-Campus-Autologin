@@ -36,9 +36,14 @@ for _stream in (sys.stdout, sys.stderr):
 BASE_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = BASE_DIR / "config.json"
 DEBUG_FILE = BASE_DIR / "debug_last_response.html"
-USER_AGENT = (
+DESKTOP_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36"
+)
+MOBILE_USER_AGENT = (
+    "Mozilla/5.0 (Linux; Android 15; Pixel 9) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 "
+    "Mobile Safari/537.36"
 )
 
 
@@ -64,6 +69,7 @@ class Config:
     interval_seconds: int = 30
     request_timeout: float = 8.0
     protocol_mode: str = "auto"
+    device_mode: str = "pc"
 
     @classmethod
     def load(cls) -> "Config":
@@ -92,6 +98,7 @@ class Config:
             interval_seconds=max(10, int(data.get("interval_seconds", 30))),
             request_timeout=float(data.get("request_timeout", 8)),
             protocol_mode=str(data.get("protocol_mode", "auto")).lower(),
+            device_mode=str(data.get("device_mode", "pc")).lower(),
         )
         if not config.server or not config.username or not config.password:
             raise RuntimeError(
@@ -99,6 +106,8 @@ class Config:
             )
         if config.protocol_mode not in {"auto", "modern", "legacy"}:
             raise RuntimeError("protocol_mode 只能是 auto、modern 或 legacy。")
+        if config.device_mode not in {"pc", "mobile"}:
+            raise RuntimeError("device_mode 只能是 pc 或 mobile。")
         return config
 
 
@@ -124,6 +133,18 @@ class PortalClient:
     def base_url(self) -> str:
         return f"http://{self.host}:{self.config.port}"
 
+    @property
+    def user_agent(self) -> str:
+        return MOBILE_USER_AGENT if self.config.device_mode == "mobile" else DESKTOP_USER_AGENT
+
+    @property
+    def account_prefix(self) -> str:
+        return ",1," if self.config.device_mode == "mobile" else ",0,"
+
+    @property
+    def terminal_type(self) -> str:
+        return "2" if self.config.device_mode == "mobile" else "1"
+
     def request(self, url: str, params: Optional[Dict[str, str]] = None) -> Tuple[int, str, str]:
         if params:
             separator = "&" if "?" in url else "?"
@@ -131,7 +152,7 @@ class PortalClient:
         request = Request(
             url,
             headers={
-                "User-Agent": USER_AGENT,
+                "User-Agent": self.user_agent,
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                 "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
                 "Referer": self.base_url + "/",
@@ -262,7 +283,7 @@ class PortalClient:
             "protocol": "http:",
             "hostname": self.host,
             "port": "",
-            "iTermType": "1",
+            "iTermType": self.terminal_type,
             "wlanuserip": ip,
             "wlanacip": info.ac_ip,
             "wlanacname": info.ac_name,
@@ -273,7 +294,7 @@ class PortalClient:
             "ip": ip,
             "enAdvert": "0",
             "jsVersion": "2.4.3",
-            "DDDDD": f",0,{account}",
+            "DDDDD": f"{self.account_prefix}{account}",
             "upass": self.config.password,
             "R1": "0",
             "R2": "0",
@@ -296,7 +317,7 @@ class PortalClient:
         if mode == "legacy":
             params.update(
                 {
-                    "DDDDD": account,
+                    "DDDDD": f"{self.account_prefix}{account}",
                     "ipm": self.ip_to_hex(info.ip or self.local_ip()),
                     "ssid": "",
                     "vlanid": info.vlan_id or "0",

@@ -20,6 +20,13 @@ o.password = true
 o.rmempty = false
 o.placeholder = translate("请输入校园网密码")
 
+o = s:option(ListValue, "device_mode", translate("终端类型"))
+o:value("mobile", translate("模拟手机端登录"))
+o:value("pc", translate("模拟电脑端登录"))
+o.default = "mobile"
+o.rmempty = false
+o.description = translate("手机端和电脑端分别占用不同的在线设备名额，请与实际使用的终端保持一致。")
+
 o = s:option(ListValue, "carrier", translate("登录方式"))
 o:value("campus", translate("校园网"))
 o:value("unicom", translate("中国联通"))

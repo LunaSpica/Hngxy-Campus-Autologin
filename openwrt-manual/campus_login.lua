@@ -9,8 +9,16 @@ local PASSWORD = os.getenv("CAMPUS_PASSWORD") or ""
 local SUFFIX = os.getenv("CAMPUS_SUFFIX") or "@unicom"
 local INTERVAL = tonumber(os.getenv("CAMPUS_INTERVAL") or "30") or 30
 local TIMEOUT = tonumber(os.getenv("CAMPUS_TIMEOUT") or "10") or 10
-local TERMINAL_TYPE = tonumber(os.getenv("CAMPUS_TERMINAL_TYPE") or "2") or 2
-local USER_AGENT = os.getenv("CAMPUS_USER_AGENT") or "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+local DEVICE_MODE = string.lower(os.getenv("CAMPUS_DEVICE_MODE") or "mobile")
+if DEVICE_MODE ~= "mobile" and DEVICE_MODE ~= "pc" then
+    DEVICE_MODE = "mobile"
+end
+local TERMINAL_TYPE = DEVICE_MODE == "mobile" and 2 or 1
+local LOGIN_T = DEVICE_MODE == "mobile" and "4" or "0"
+local ACCOUNT_PREFIX = DEVICE_MODE == "mobile" and ",1," or ",0,"
+local USER_AGENT = DEVICE_MODE == "mobile"
+    and "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36"
+    or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36"
 local FORCE_LOGIN = os.getenv("CAMPUS_FORCE_LOGIN") == "1"
 local ONCE = os.getenv("CAMPUS_ONCE") == "1"
 local AES_KEY = "5c1d5ad4dea0e8dd"
@@ -264,8 +272,8 @@ local function log(message)
     io.stdout:flush()
 end
 
-local function build_payload(ip, mac, rcn, is_page_new, login_method, prefix)
-    local account = prefix .. USERNAME .. SUFFIX
+local function build_payload(ip, mac, rcn, is_page_new, login_method)
+    local account = ACCOUNT_PREFIX .. USERNAME .. SUFFIX
     local fields = {
         '{"login_method":', tostring(login_method),
         ',"user_account":', json_string(account),
@@ -274,7 +282,7 @@ local function build_payload(ip, mac, rcn, is_page_new, login_method, prefix)
         ',"wlan_user_ipv6":""',
         ',"wlan_user_mac":', json_string(string.lower(string.gsub(mac, ":", ""))),
         ',"wlan_ac_ip":"","wlan_ac_name":""',
-        ',"jsVersion":"4.2.1","login_t":"4","js_status":"0","is_page":"1"',
+        ',"jsVersion":"4.2.1","login_t":', json_string(LOGIN_T), ',"js_status":"0","is_page":"1"',
         ',"is_page_new":', tostring(is_page_new),
         ',"terminal_type":', tostring(TERMINAL_TYPE), ',"lang":"zh-cn","rcn":', json_string(rcn), '}'
     }
@@ -282,13 +290,13 @@ local function build_payload(ip, mac, rcn, is_page_new, login_method, prefix)
 end
 
 local function query_page_set(ip, mac)
-    local account = USERNAME .. SUFFIX
+    local account = ACCOUNT_PREFIX .. USERNAME .. SUFFIX
     local query_payload = table.concat({
         '{"account":', json_string(encrypt_text(account)),
         ',"wlan_user_ip":', json_string(encrypt_text(ip)),
         ',"wlan_user_mac":', json_string(encrypt_text(string.lower(string.gsub(mac, ":", "")))),
         ',"user_agent":', json_string(encrypt_text(string.lower(USER_AGENT))),
-        ',"login_t":', json_string(encrypt_text("0")), '}'
+        ',"login_t":', json_string(encrypt_text(LOGIN_T)), '}'
     })
     local response, error_message = request_jsonp(PORTAL_URL, "/eportal/portal/duodian/queryPageSet", {
         {"params", encrypt_text(query_payload)}
@@ -343,7 +351,6 @@ local function one_cycle()
 
     local rcn = json_field(config, "rcn") or ""
     local login_method = tonumber(json_field(config, "login_method") or "1") or 1
-    local prefix = json_field(config, "account_prefix") == "1" and ",1," or ""
     if rcn == "" then
         return false, "loadConfig did not return rcn"
     end
@@ -353,7 +360,7 @@ local function one_cycle()
         return false, page_set_error
     end
 
-    local payload = build_payload(ip, mac, rcn, math.random(500, 10499), login_method, prefix)
+    local payload = build_payload(ip, mac, rcn, math.random(500, 10499), login_method)
     local encrypted = base64_encode(aes_ecb_encrypt(payload))
     local response, login_error = request_jsonp(PORTAL_URL, "/eportal/portal/login", {
         {"params", encrypted}

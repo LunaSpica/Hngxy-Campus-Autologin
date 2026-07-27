@@ -16,10 +16,9 @@ start_service() {
         CAMPUS_USERNAME="$CAMPUS_USERNAME" \
         CAMPUS_PASSWORD="$CAMPUS_PASSWORD" \
         CAMPUS_SUFFIX="$CAMPUS_SUFFIX" \
+        CAMPUS_DEVICE_MODE="$CAMPUS_DEVICE_MODE" \
         CAMPUS_INTERVAL="$CAMPUS_INTERVAL" \
-        CAMPUS_TIMEOUT="$CAMPUS_TIMEOUT" \
-        CAMPUS_TERMINAL_TYPE="$CAMPUS_TERMINAL_TYPE" \
-        CAMPUS_USER_AGENT="$CAMPUS_USER_AGENT"
+        CAMPUS_TIMEOUT="$CAMPUS_TIMEOUT"
     procd_set_param respawn 3600 5 0
     procd_set_param stdout 1
     procd_set_param stderr 1

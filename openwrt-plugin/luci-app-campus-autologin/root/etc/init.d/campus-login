@@ -19,10 +19,9 @@ load_uci_config() {
 	CAMPUS_USERNAME=''
 	CAMPUS_PASSWORD=''
 	CAMPUS_SUFFIX='@unicom'
+	CAMPUS_DEVICE_MODE='mobile'
 	CAMPUS_INTERVAL='30'
 	CAMPUS_TIMEOUT='10'
-	CAMPUS_TERMINAL_TYPE='2'
-	CAMPUS_USER_AGENT='Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'
 
 	config_load campus_autologin
 	config_get CAMPUS_ENABLED main enabled '1'
@@ -32,10 +31,9 @@ load_uci_config() {
 	config_get CAMPUS_PASSWORD main password ''
 	config_get carrier main carrier 'unicom'
 	config_get custom_suffix main custom_suffix ''
+	config_get CAMPUS_DEVICE_MODE main device_mode 'mobile'
 	config_get CAMPUS_INTERVAL main interval '30'
 	config_get CAMPUS_TIMEOUT main timeout '10'
-	config_get CAMPUS_TERMINAL_TYPE main terminal_type '2'
-	config_get CAMPUS_USER_AGENT main user_agent "$CAMPUS_USER_AGENT"
 
 	case "$carrier" in
 		campus) CAMPUS_SUFFIX='';;
@@ -58,7 +56,7 @@ load_config() {
 
 export_config() {
 	export CAMPUS_BASE_URL CAMPUS_PORTAL_URL CAMPUS_USERNAME CAMPUS_PASSWORD
-	export CAMPUS_SUFFIX CAMPUS_INTERVAL CAMPUS_TIMEOUT CAMPUS_TERMINAL_TYPE CAMPUS_USER_AGENT
+	export CAMPUS_SUFFIX CAMPUS_DEVICE_MODE CAMPUS_INTERVAL CAMPUS_TIMEOUT
 }
 
 start_service() {
@@ -69,7 +67,7 @@ start_service() {
 
 	procd_open_instance
 	procd_set_param command /usr/bin/lua /usr/bin/campus_login.lua
-	procd_set_param env CAMPUS_BASE_URL="$CAMPUS_BASE_URL" CAMPUS_PORTAL_URL="$CAMPUS_PORTAL_URL" CAMPUS_USERNAME="$CAMPUS_USERNAME" CAMPUS_PASSWORD="$CAMPUS_PASSWORD" CAMPUS_SUFFIX="$CAMPUS_SUFFIX" CAMPUS_INTERVAL="$CAMPUS_INTERVAL" CAMPUS_TIMEOUT="$CAMPUS_TIMEOUT" CAMPUS_TERMINAL_TYPE="$CAMPUS_TERMINAL_TYPE" CAMPUS_USER_AGENT="$CAMPUS_USER_AGENT"
+	procd_set_param env CAMPUS_BASE_URL="$CAMPUS_BASE_URL" CAMPUS_PORTAL_URL="$CAMPUS_PORTAL_URL" CAMPUS_USERNAME="$CAMPUS_USERNAME" CAMPUS_PASSWORD="$CAMPUS_PASSWORD" CAMPUS_SUFFIX="$CAMPUS_SUFFIX" CAMPUS_DEVICE_MODE="$CAMPUS_DEVICE_MODE" CAMPUS_INTERVAL="$CAMPUS_INTERVAL" CAMPUS_TIMEOUT="$CAMPUS_TIMEOUT"
 	procd_set_param respawn 3600 5 0
 	procd_set_param stdout 1
 	procd_set_param stderr 1

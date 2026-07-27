@@ -1,70 +1,120 @@
 # 湖南工学院校园网自动认证
 
-适用于湖南工学院 Dr.COM/ePortal 校园网的自动认证工具，支持：
+适用于湖南工学院 Dr.COM/ePortal 校园网的自动认证项目，包含 Windows 客户端、OpenWrt 手动部署版本和 LuCI 图形化插件。程序默认每 30 秒检查一次网络状态，掉线后自动重新认证；OpenWrt 服务支持开机自启动。
 
-- Windows Python 客户端；
-- OpenWrt/ImmortalWrt 路由器自动认证；
-- 每 30 秒检查一次网络状态；
-- 掉线自动重连；
-- OpenWrt 开机自启动；
-- 校园网、中国联通、中国移动、中国电信账号后缀配置。
-
-> 本项目针对湖南工学院润泽区域校园网编写。其他学校、其他 Dr.COM 版本或不同门户地址可能需要重新抓包适配。
+本项目根据湖南工学院润泽区域校园网的实际请求编写。其他学校、网关地址或 Dr.COM 版本可能需要重新抓包适配。
 
 ## 目录结构
 
 ```text
 .
-├── windows/                           # Windows 客户端
+├── README.md
+├── LICENSE
+├── windows/
 │   ├── campus_login.py
 │   └── config.example.json
-├── openwrt-plugin/                    # LuCI 图形化插件包
-│   └── luci-app-campus-autologin/
-└── openwrt-manual/                    # OpenWrt 手动部署版本
-    ├── campus_login.lua               # OpenWrt 纯 Lua 版本
-    ├── campus-login.init               # procd 服务与开机自启动
-    └── campus-login.conf.example      # OpenWrt 配置模板
+├── openwrt-manual/
+│   ├── campus_login.lua
+│   ├── campus-login.init
+│   └── campus-login.conf.example
+└── openwrt-plugin/
+    └── luci-app-campus-autologin/
 ```
 
-## 登录方式配置
+## 账号和终端模式
 
-在配置文件中通过账号后缀选择登录方式。常见配置如下：
+运营商通过账号后缀选择：
 
-| 登录方式 | `carrier_suffix` / `CAMPUS_SUFFIX` |
+| 登录方式 | 后缀 |
 | --- | --- |
-| 校园网 | 留空：`""` 或 `''` |
+| 校园网 | 留空 |
 | 中国联通 | `@unicom` |
 | 中国移动 | `@cmcc` |
 | 中国电信 | `@telecom` |
 
+终端模式决定认证请求占用校园网的设备名额：
 
-## OpenWrt 部署
+| 模式 | 账号前缀 | 请求特征 |
+| --- | --- | --- |
+| 手机端 | `,1,` | `terminal_type=2`、`login_t=4`、手机 User-Agent |
+| 电脑端 | `,0,` | `terminal_type=1`、`login_t=0`、电脑 User-Agent |
 
-OpenWrt 版本只依赖系统自带的 Lua 5.1、`uclient-fetch` 和 procd，不需要 Python、pip 或 OpenSSL。
+如果账号允许一台手机和一台电脑同时在线，路由器通常应选择“手机端”，电脑直连校园网时选择电脑端。设备名额由校园网后台控制，模式选择不保证绕过学校的其他限制。
 
-先检查路由器环境：
+## Windows 使用
+
+需要 Python 3.9 或更高版本。进入 `windows` 目录，复制配置模板：
+
+```powershell
+Set-Location .\windows
+Copy-Item .\config.example.json .\config.json
+notepad .\config.json
+```
+
+编辑 `config.json`：
+
+```json
+{
+  "server": "10.255.224.4",
+  "port": 801,
+  "username": "你的校园网账号",
+  "password": "你的校园网密码",
+  "carrier_suffix": "@unicom",
+  "protocol_mode": "auto",
+  "device_mode": "mobile",
+  "interval_seconds": 30,
+  "request_timeout": 8
+}
+```
+
+配置字段说明：
+
+- `username`：校园网账号，不包含运营商后缀。
+- `password`：校园网密码。
+- `carrier_suffix`：校园网填空字符串 `""`；联通填 `"@unicom"`；移动填 `"@cmcc"`；电信填 `"@telecom"`。
+- `device_mode`：手机端填 `"mobile"`，电脑端填 `"pc"`。需要让路由器占用手机名额时使用 `"mobile"`。
+- `interval_seconds`：轮询间隔，默认 30 秒，程序最低按 10 秒处理。
+
+测试登录一次：
+
+```powershell
+python .\campus_login.py --once
+```
+
+持续检测并掉线重连：
+
+```powershell
+python .\campus_login.py --watch
+```
+
+也可以不把密码写入 JSON：
+
+```powershell
+$env:CAMPUS_PASSWORD = "你的校园网密码"
+python .\campus_login.py --once
+```
+
+## OpenWrt 手动部署
+
+该版本只依赖 OpenWrt 自带的 Lua 5.1、`uclient-fetch` 和 `procd`。检查依赖：
 
 ```sh
 command -v lua
 command -v uclient-fetch
 ```
 
-将 `openwrt-manual/` 下的三个文件上传到路由器，然后执行：
+将 `openwrt-manual` 下的三个文件上传到路由器，然后执行：
 
 ```sh
 cp campus_login.lua /usr/bin/campus_login.lua
 cp campus-login.init /etc/init.d/campus-login
 cp campus-login.conf.example /etc/campus-login.conf
-
 chmod 755 /usr/bin/campus_login.lua /etc/init.d/campus-login
 chmod 600 /etc/campus-login.conf
 vi /etc/campus-login.conf
-
-/etc/init.d/campus-login enable
-/etc/init.d/campus-login start
 ```
 
-配置文件示例：
+配置文件至少填写以下字段：
 
 ```sh
 CAMPUS_BASE_URL='http://10.255.224.4'
@@ -72,27 +122,33 @@ CAMPUS_PORTAL_URL='http://10.255.224.4:801'
 CAMPUS_USERNAME='你的校园网账号'
 CAMPUS_PASSWORD='你的校园网密码'
 CAMPUS_SUFFIX='@unicom'
+CAMPUS_DEVICE_MODE='mobile'
 CAMPUS_INTERVAL='30'
 CAMPUS_TIMEOUT='10'
-CAMPUS_TERMINAL_TYPE='2'
 ```
 
-`CAMPUS_SUFFIX` 按上面的登录方式表填写。校园网直连账号没有后缀时写成 `CAMPUS_SUFFIX=''`。
+`CAMPUS_SUFFIX` 按账号运营商填写；校园网直连账号使用 `CAMPUS_SUFFIX=''`。`CAMPUS_DEVICE_MODE` 使用 `mobile` 模拟手机端，使用 `pc` 模拟电脑端。不要再填写旧版的 `CAMPUS_TERMINAL_TYPE` 或 `CAMPUS_USER_AGENT`。
 
-检查服务状态和日志：
+启用并启动服务：
 
 ```sh
+/etc/init.d/campus-login enable
+/etc/init.d/campus-login start
 /etc/init.d/campus-login status
-logread | grep 'lua\['
+logread | grep campus
 ```
 
-该版本使用 procd 常驻服务，在服务内部每 30 秒执行一次检查，不使用传统 cron，因为 cron 通常只支持分钟级周期。服务异常退出时 procd 会自动拉起。
+服务在进程内部按 `CAMPUS_INTERVAL` 秒轮询，不使用 cron，因此支持 30 秒周期；`enable` 会设置开机自启动。修改配置后执行：
+
+```sh
+/etc/init.d/campus-login restart
+```
 
 ## LuCI 图形化插件
 
-如果不想手动编辑配置文件，可以构建并安装 `luci-app-campus-autologin` 插件。安装后进入 LuCI 的“服务 → 湖南工学院校园网自动认证”，即可填写账号、密码、登录方式、轮询间隔，并点击“立即登录”。页面底部提供 GitHub 项目地址和最近认证日志。
+### 编译插件
 
-在 OpenWrt 编译环境中：
+在 OpenWrt SDK 或完整源码环境中，把 `openwrt-plugin/luci-app-campus-autologin` 复制到 OpenWrt 的 package 目录：
 
 ```sh
 cp -r openwrt-plugin/luci-app-campus-autologin /path/to/openwrt/package/
@@ -108,50 +164,39 @@ make menuconfig
 LuCI -> Applications -> luci-app-campus-autologin
 ```
 
-然后编译：
+编译并安装生成的 `.ipk`：
 
 ```sh
 make package/luci-app-campus-autologin/compile V=s
+find bin -name 'luci-app-campus-autologin_*.ipk'
+scp bin/packages/*/luci/luci-app-campus-autologin_*.ipk root@路由器地址:/tmp/
+ssh root@路由器地址
+opkg install /tmp/luci-app-campus-autologin_*.ipk
 ```
 
-将生成的 `.ipk` 上传到路由器并安装：
+实际 `.ipk` 路径以 OpenWrt 版本和目标架构为准，也可以在编译目录执行：
 
-```sh
-opkg install luci-app-campus-autologin_*.ipk
-```
+### 页面配置
 
-刷新 LuCI 页面后，在插件页面填写配置并保存。插件会自动启用认证服务；“立即登录”按钮用于手动触发一次认证。
+安装后进入 LuCI 的“服务 -> 湖南工学院校园网自动认证”：
 
-## Windows 使用
+1. 填写“校园网账号”和“校园网密码”。账号不要重复填写运营商后缀。
+2. 在“登录方式”中选择校园网、中国联通、中国移动或中国电信。若学校页面使用其他后缀，可选择自定义后缀。
+3. 在“终端类型”中选择“模拟手机端登录”或“模拟电脑端登录”。路由器需要占用手机在线名额时选择手机端。
+4. 将“轮询检测间隔”设为 `30` 秒，按需调整；不建议低于 10 秒。
+5. 点击“保存并应用”。启用自动认证后，插件会配置并启动 `campus-login` 服务。
+6. 页面下方可以查看服务状态和最近认证日志；“立即登录”可以手动触发一次认证。
 
-需要 Python 3.9 或更高版本：
+插件使用 procd 常驻服务，支持开机自启动。插件项目地址显示在页面底部：
 
-```powershell
-Set-Location .\windows
-Copy-Item .\config.example.json .\config.json
-notepad .\config.json
-python .\campus_login.py --once
-```
-
-持续监测并自动重连：
-
-```powershell
-python .\campus_login.py --watch
-```
-
-也可以通过环境变量提供密码，避免把密码写入配置文件：
-
-```powershell
-$env:CAMPUS_PASSWORD = "你的校园网密码"
-python .\campus_login.py --once
-```
+[https://github.com/LunaSpica/Hngxy-Campus-Autologin](https://github.com/LunaSpica/Hngxy-Campus-Autologin)
 
 ## 安全说明
 
-- 不要提交真实的 `config.json` 或 `/etc/campus-login.conf`。
-- OpenWrt 配置文件包含密码，必须保持 `600` 权限。
-- 不要上传 HAR 抓包、认证响应或调试 HTML，它们可能包含账号、会话或加密认证信息。
-- 本项目仅用于本人或获得授权的校园网账号自动认证，请遵守学校网络管理规定。
+- 不要提交真实的 `config.json`、`/etc/campus-login.conf` 或路由器 UCI 配置。
+- OpenWrt 配置文件包含密码，建议保持 `600` 权限。
+- 不要上传 HAR 抓包、认证响应或调试 HTML，它们可能包含账号、会话或认证信息。
+- 仅使用本人或已获授权的校园网账号，并遵守学校网络管理规定。
 
 ## 免责声明
 
