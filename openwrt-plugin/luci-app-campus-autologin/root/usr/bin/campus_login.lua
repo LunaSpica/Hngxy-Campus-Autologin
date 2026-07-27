@@ -290,13 +290,13 @@ local function build_payload(ip, mac, rcn, is_page_new, login_method)
 end
 
 local function query_page_set(ip, mac)
-    local account = ACCOUNT_PREFIX .. USERNAME .. SUFFIX
+    local account = USERNAME .. SUFFIX
     local query_payload = table.concat({
         '{"account":', json_string(encrypt_text(account)),
         ',"wlan_user_ip":', json_string(encrypt_text(ip)),
         ',"wlan_user_mac":', json_string(encrypt_text(string.lower(string.gsub(mac, ":", "")))),
         ',"user_agent":', json_string(encrypt_text(string.lower(USER_AGENT))),
-        ',"login_t":', json_string(encrypt_text(LOGIN_T)), '}'
+        ',"login_t":', json_string(encrypt_text("0")), '}'
     })
     local response, error_message = request_jsonp(PORTAL_URL, "/eportal/portal/duodian/queryPageSet", {
         {"params", encrypt_text(query_payload)}

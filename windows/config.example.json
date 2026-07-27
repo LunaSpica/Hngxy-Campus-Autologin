@@ -5,7 +5,6 @@
   "password": "",
   "carrier_suffix": "@unicom",
   "carrier_suffix_fallbacks": [],
-  "protocol_mode": "auto",
   "device_mode": "pc",
   "interval_seconds": 30,
   "request_timeout": 8

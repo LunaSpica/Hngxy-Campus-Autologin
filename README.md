@@ -60,7 +60,6 @@ notepad .\config.json
   "username": "你的校园网账号",
   "password": "你的校园网密码",
   "carrier_suffix": "@unicom",
-  "protocol_mode": "auto",
   "device_mode": "mobile",
   "interval_seconds": 30,
   "request_timeout": 8
@@ -173,8 +172,6 @@ scp bin/packages/*/luci/luci-app-campus-autologin_*.ipk root@路由器地址:/tm
 ssh root@路由器地址
 opkg install /tmp/luci-app-campus-autologin_*.ipk
 ```
-
-实际 `.ipk` 路径以 OpenWrt 版本和目标架构为准，也可以在编译目录执行：
 
 ### 页面配置
 
