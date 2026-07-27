@@ -1,8 +1,6 @@
 # 湖南工学院校园网自动认证
 
-适用于湖南工学院 Dr.COM/ePortal 校园网的Web自动认证项目，包含 Windows 客户端、OpenWrt 手动部署版本和 LuCI 图形化插件。程序默认每 30 秒检查一次网络状态，掉线后自动重新认证；OpenWrt 服务支持开机自启动。
-
-本项目根据湖南工学院润泽区域校园网的实际请求编写。
+适用于湖南工学院润泽 Dr.COM/ePortal 校园网的Web自动认证项目，包含 Windows 客户端、OpenWrt 手动部署版本和 LuCI 图形化插件。程序默认每 30 秒检查一次网络状态，掉线后自动重新认证；OpenWrt 服务支持开机自启动。
 
 ## 目录结构
 
@@ -199,8 +197,6 @@ apk add --allow-untrusted /tmp/luci-app-campus-autologin_*.apk
 command -v apk
 apk --print-arch
 ```
-
-如果只使用 OpenWrt 手动部署版本，则不需要安装 `.ipk` 或 `.apk`，直接上传 `openwrt-manual` 目录中的三个文件即可。
 
 ### 页面配置
 
