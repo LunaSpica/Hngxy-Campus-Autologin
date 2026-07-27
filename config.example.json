@@ -1,0 +1,11 @@
+{
+  "server": "10.255.224.4",
+  "port": 801,
+  "username": "你的校园网账号",
+  "password": "",
+  "carrier_suffix": "@unicom",
+  "carrier_suffix_fallbacks": ["@lt"],
+  "protocol_mode": "auto",
+  "interval_seconds": 30,
+  "request_timeout": 8
+}

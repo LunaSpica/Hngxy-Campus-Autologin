@@ -1,0 +1,6 @@
+config.json
+debug_last_response.html
+__pycache__/
+*.py[cod]
+*.zip
+*.har
