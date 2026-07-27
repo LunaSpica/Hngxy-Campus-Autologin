@@ -15,14 +15,15 @@
 
 ```text
 .
-├── campus_login.py                    # Windows Python 版本
-├── config.example.json                # Windows 配置模板
-├── luci-app-campus-autologin/         # LuCI 图形化插件包
-└── openwrt/
+├── windows/                           # Windows 客户端
+│   ├── campus_login.py
+│   └── config.example.json
+├── openwrt-plugin/                    # LuCI 图形化插件包
+│   └── luci-app-campus-autologin/
+└── openwrt-manual/                    # OpenWrt 手动部署版本
     ├── campus_login.lua               # OpenWrt 纯 Lua 版本
     ├── campus-login.init               # procd 服务与开机自启动
-    ├── campus-login.conf.example      # OpenWrt 配置模板
-    └── SHARE-README.md                # OpenWrt 详细说明
+    └── campus-login.conf.example      # OpenWrt 配置模板
 ```
 
 ## 登录方式配置
@@ -49,7 +50,7 @@ command -v lua
 command -v uclient-fetch
 ```
 
-将 `openwrt/` 下的三个文件上传到路由器，然后执行：
+将 `openwrt-manual/` 下的三个文件上传到路由器，然后执行：
 
 ```sh
 cp campus_login.lua /usr/bin/campus_login.lua
@@ -95,7 +96,7 @@ logread | grep 'lua\['
 在 OpenWrt 编译环境中：
 
 ```sh
-cp -r luci-app-campus-autologin /path/to/openwrt/package/
+cp -r openwrt-plugin/luci-app-campus-autologin /path/to/openwrt/package/
 cd /path/to/openwrt
 ./scripts/feeds update -a
 ./scripts/feeds install -a
@@ -127,6 +128,7 @@ opkg install luci-app-campus-autologin_*.ipk
 需要 Python 3.9 或更高版本：
 
 ```powershell
+Set-Location .\windows
 Copy-Item .\config.example.json .\config.json
 notepad .\config.json
 python .\campus_login.py --once
