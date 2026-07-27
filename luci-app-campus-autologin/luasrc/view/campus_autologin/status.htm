@@ -1,0 +1,31 @@
+<% local sys = require "luci.sys" %>
+<% local fs = require "nixio.fs" %>
+<% local status = sys.exec("/etc/init.d/campus-login status 2>&1") or "" %>
+<% local logs = sys.exec("logread | grep 'lua\\[' | tail -8 2>/dev/null") or "" %>
+<% local last_login = fs.readfile("/tmp/campus-autologin-last-login") or "" %>
+<% local login_result = luci.http.formvalue("login") %>
+
+<div class="cbi-section">
+	<h3><%:服务状态%></h3>
+	<div class="cbi-value">
+		<div class="cbi-value-field">
+			<strong><%=pcdata(status:gsub("%s+$", ""))%></strong>
+		</div>
+	</div>
+	<form method="post" action="<%=url('admin/services/campus-autologin/login')%>">
+		<input type="hidden" name="token" value="<%=token%>" />
+		<input type="submit" class="cbi-button cbi-button-apply" value="<%:立即登录%>" />
+	</form>
+	<% if login_result and last_login ~= "" then %>
+	<div class="cbi-value-description"><pre><%=pcdata(last_login)%></pre></div>
+	<% end %>
+</div>
+
+<div class="cbi-section">
+	<h3><%:最近认证日志%></h3>
+	<pre style="white-space: pre-wrap"><%=pcdata(logs:gsub("%s+$", ""))%></pre>
+</div>
+
+<div class="cbi-section">
+	<p><%:项目地址：%><a href="https://github.com/LunaSpica/Hngxy-Campus-Autologin" target="_blank" rel="noreferrer">https://github.com/LunaSpica/Hngxy-Campus-Autologin</a></p>
+</div>

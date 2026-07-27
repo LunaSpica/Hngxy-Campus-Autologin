@@ -1,0 +1,11 @@
+{
+	"luci-app-campus-autologin": {
+		"description": "Grant access to the campus network auto-login application",
+		"read": {
+			"uci": ["campus_autologin"]
+		},
+		"write": {
+			"uci": ["campus_autologin"]
+		}
+	}
+}

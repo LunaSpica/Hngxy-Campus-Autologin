@@ -17,6 +17,7 @@
 .
 ├── campus_login.py                    # Windows Python 版本
 ├── config.example.json                # Windows 配置模板
+├── luci-app-campus-autologin/         # LuCI 图形化插件包
 └── openwrt/
     ├── campus_login.lua               # OpenWrt 纯 Lua 版本
     ├── campus-login.init               # procd 服务与开机自启动
@@ -86,6 +87,40 @@ logread | grep 'lua\['
 ```
 
 该版本使用 procd 常驻服务，在服务内部每 30 秒执行一次检查，不使用传统 cron，因为 cron 通常只支持分钟级周期。服务异常退出时 procd 会自动拉起。
+
+## LuCI 图形化插件
+
+如果不想手动编辑配置文件，可以构建并安装 `luci-app-campus-autologin` 插件。安装后进入 LuCI 的“服务 → 湖南工学院校园网自动认证”，即可填写账号、密码、登录方式、轮询间隔，并点击“立即登录”。页面底部提供 GitHub 项目地址和最近认证日志。
+
+在 OpenWrt 编译环境中：
+
+```sh
+cp -r luci-app-campus-autologin /path/to/openwrt/package/
+cd /path/to/openwrt
+./scripts/feeds update -a
+./scripts/feeds install -a
+make menuconfig
+```
+
+在菜单中选择：
+
+```text
+LuCI -> Applications -> luci-app-campus-autologin
+```
+
+然后编译：
+
+```sh
+make package/luci-app-campus-autologin/compile V=s
+```
+
+将生成的 `.ipk` 上传到路由器并安装：
+
+```sh
+opkg install luci-app-campus-autologin_*.ipk
+```
+
+刷新 LuCI 页面后，在插件页面填写配置并保存。插件会自动启用认证服务；“立即登录”按钮用于手动触发一次认证。
 
 ## Windows 使用
 
