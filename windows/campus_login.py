@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dr.COM/ePortal modern campus-network auto-login client.
+"""Dr.COM/ePortal encrypted campus-network auto-login client.
 
 The client uses only Python's standard library and follows the encrypted
 JSONP flow used by the current ePortal page.  It supports campus, China
@@ -377,7 +377,7 @@ class PortalClient:
                 continue
             seen.add(suffix)
             account = self.config.username + suffix
-            self.logger.info("尝试现代登录：运营商后缀 %s，终端 %s", suffix or "(无)", self.config.device_mode)
+            self.logger.info("尝试登录：运营商后缀 %s，终端 %s", suffix or "(无)", self.config.device_mode)
 
             query_payload = json.dumps(
                 {
@@ -444,7 +444,7 @@ def run_once(client: PortalClient, force: bool) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="哆点/Dr.COM 校园网现代接口自动认证")
+    parser = argparse.ArgumentParser(description="哆点/Dr.COM 校园网自动认证")
     parser.add_argument("--once", action="store_true", help="登录一次后退出")
     parser.add_argument("--force", action="store_true", help="即使检测到在线也重新提交认证")
     parser.add_argument("--watch", action="store_true", help="持续检测掉线并自动重连")
