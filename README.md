@@ -59,7 +59,7 @@ notepad .\config.json
   "username": "你的校园网账号",
   "password": "你的校园网密码",
   "carrier_suffix": "@unicom",
-  "device_mode": "mobile",
+  "device_mode": "pc",
   "interval_seconds": 30,
   "request_timeout": 8
 }
@@ -103,12 +103,13 @@ command -v lua
 command -v uclient-fetch
 ```
 
-将 `openwrt-manual` 下的三个文件上传到路由器，然后执行：
+将 `openwrt-manual` 下的三个文件上传到路由器。以下以文件上传到 `/tmp/openwrt-manual` 为例：
 
 ```sh
-cp campus_login.lua /usr/bin/campus_login.lua
-cp campus-login.init /etc/init.d/campus-login
-cp campus-login.conf.example /etc/campus-login.conf
+cd /tmp/openwrt-manual
+cp ./campus_login.lua /usr/bin/campus_login.lua
+cp ./campus-login.init /etc/init.d/campus-login
+cp ./campus-login.conf.example /etc/campus-login.conf
 chmod 755 /usr/bin/campus_login.lua /etc/init.d/campus-login
 chmod 600 /etc/campus-login.conf
 vi /etc/campus-login.conf
@@ -127,7 +128,7 @@ CAMPUS_INTERVAL='30'
 CAMPUS_TIMEOUT='10'
 ```
 
-`CAMPUS_SUFFIX` 按账号运营商填写；校园网直连账号使用 `CAMPUS_SUFFIX=''`，联通使用CAMPUS_SUFFIX='@unicom'，移动使用CAMPUS_SUFFIX='@cmcc'，电信使用CAMPUS_SUFFIX='@telecom'。`CAMPUS_DEVICE_MODE` 使用 `mobile` 模拟手机端，使用 `pc` 模拟电脑端。
+`CAMPUS_SUFFIX` 按账号运营商填写；校园网直连账号使用 `CAMPUS_SUFFIX=''`，联通使用 `CAMPUS_SUFFIX='@unicom'`，移动使用 `CAMPUS_SUFFIX='@cmcc'`，电信使用 `CAMPUS_SUFFIX='@telecom'`。`CAMPUS_DEVICE_MODE` 使用 `mobile` 模拟手机端，使用 `pc` 模拟电脑端。
 
 启用并启动服务：
 
