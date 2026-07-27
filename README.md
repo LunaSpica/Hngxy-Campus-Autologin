@@ -71,8 +71,10 @@ notepad .\config.json
 - `username`：校园网账号，不包含运营商后缀。
 - `password`：校园网密码。
 - `carrier_suffix`：校园网填空字符串 `""`；联通填 `"@unicom"`；移动填 `"@cmcc"`；电信填 `"@telecom"`。
+- `carrier_suffix_fallbacks`：可选的备用运营商后缀列表，通常保持为 `[]`。
 - `device_mode`：手机端填 `"mobile"`，电脑端填 `"pc"`。需要让路由器占用手机名额时使用 `"mobile"`。
 - `interval_seconds`：轮询间隔，默认 30 秒，程序最低按 10 秒处理。
+- `request_timeout`：单次 HTTP 请求超时时间，单位为秒，默认 8 秒。
 
 测试登录一次：
 
@@ -134,7 +136,7 @@ CAMPUS_TIMEOUT='10'
 /etc/init.d/campus-login enable
 /etc/init.d/campus-login start
 /etc/init.d/campus-login status
-logread | grep campus
+logread | grep 'lua\['
 ```
 
 服务在进程内部按 `CAMPUS_INTERVAL` 秒轮询，不使用 cron，因此支持 30 秒周期；`enable` 会设置开机自启动。修改配置后执行：
@@ -167,11 +169,14 @@ LuCI -> Applications -> luci-app-campus-autologin
 
 ```sh
 make package/luci-app-campus-autologin/compile V=s
-find bin -name 'luci-app-campus-autologin_*.ipk'
-scp bin/packages/*/luci/luci-app-campus-autologin_*.ipk root@路由器地址:/tmp/
+IPK_PATH="$(find bin -type f -name 'luci-app-campus-autologin_*.ipk' | head -n 1)"
+test -n "$IPK_PATH"
+scp "$IPK_PATH" root@路由器地址:/tmp/
 ssh root@路由器地址
 opkg install /tmp/luci-app-campus-autologin_*.ipk
 ```
+
+如果 `IPK_PATH` 为空，说明插件尚未成功编译；请先检查编译输出和目标架构。
 
 ### 页面配置
 
