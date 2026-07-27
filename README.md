@@ -1,6 +1,6 @@
 # 湖南工学院校园网自动认证
 
-适用于湖南工学院润泽 Dr.COM/ePortal 校园网的自动认证项目，包含 Windows 客户端、OpenWrt 手动部署版本和 LuCI 图形化插件。程序默认每 30 秒检查一次网络状态，掉线后自动重新认证；OpenWrt 服务支持开机自启动。LuCI 插件提供预编译 Release，也可以从源码编译。
+适用于湖南工学院润泽 Dr.COM/ePortal 校园网的自动认证项目，包含 Windows 客户端、OpenWrt 手动部署版本和 LuCI 图形化插件。程序默认每 30 秒检查一次网络状态，掉线后自动重新认证；OpenWrt 服务支持开机自启动。LuCI 插件提供预编译的 `.ipk` 和 `.apk` 包，也可以从源码编译。
 
 ## 目录结构
 
@@ -15,6 +15,8 @@
 │   ├── campus_login.lua
 │   ├── campus-login.init
 │   └── campus-login.conf.example
+├── dist/
+│   └── luci-app-campus-autologin-*.apk / luci-app-campus-autologin_*.ipk
 └── openwrt-plugin/
     └── luci-app-campus-autologin/
 ```
@@ -147,7 +149,7 @@ logread | grep 'lua\['
 
 ### 直接安装 Release
 
-从 [Releases](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin/releases/latest) 下载最新的 LuCI 插件安装包。根据路由器固件使用的包管理器选择 `.ipk` 或 `.apk` 文件，并先确认固件架构：
+从 [Releases](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin/releases/latest) 下载最新的 LuCI 插件安装包。根据路由器固件使用的包管理器选择 `.ipk` 或 `.apk` 文件；两种格式不能混用。这个插件是无架构包，但仍需确认固件使用的包管理器：
 
 ```sh
 # opkg 固件
@@ -168,22 +170,38 @@ opkg install /tmp/luci-app-campus-autologin_*.ipk
 `apk` 固件执行：
 
 ```sh
-scp luci-app-campus-autologin_*.apk root@路由器地址:/tmp/
+scp luci-app-campus-autologin-*.apk root@路由器地址:/tmp/
 ssh root@路由器地址
-apk add --allow-untrusted /tmp/luci-app-campus-autologin_*.apk
+apk add --allow-untrusted /tmp/luci-app-campus-autologin-*.apk
 ```
 
 Release 中的本地 `.apk` 通常没有发行版签名，因此安装时需要 `--allow-untrusted`。
 
 ### 编译插件
 
-在 OpenWrt SDK 或完整源码环境中，把 `openwrt-plugin/luci-app-campus-autologin` 复制到 OpenWrt 的 package 目录：
+#### 编译环境
+
+建议在 Linux 或 WSL2 中编译，并使用与目标路由器固件相同版本或同一分支的 OpenWrt SDK/完整源码。SDK 不需要重新编译整个固件，只编译插件即可；完整源码和 SDK 都需要能访问 LuCI feed。
+
+在 Debian/Ubuntu 构建主机上，至少准备 OpenWrt 所需的基础工具：
 
 ```sh
-cp -r openwrt-plugin/luci-app-campus-autologin /path/to/openwrt/package/
+sudo apt update
+sudo apt install build-essential clang flex bison gawk gcc-multilib \
+  g++-multilib gettext git libncurses-dev libssl-dev \
+  python3-setuptools rsync swig unzip zlib1g-dev file wget
+```
+
+#### 准备源码和 LuCI feed
+
+把插件目录复制到 OpenWrt 的 `package` 目录，然后准备 LuCI feed。若 SDK 已经准备好 feeds，可跳过对应的 update 步骤：
+
+```sh
+cp -a /path/to/HNIT-CampusNetwork-Autologin/openwrt-plugin/luci-app-campus-autologin \
+  /path/to/openwrt/package/
 cd /path/to/openwrt
-./scripts/feeds update -a
-./scripts/feeds install -a
+./scripts/feeds update luci
+./scripts/feeds install -a -p luci
 make menuconfig
 ```
 
@@ -193,12 +211,24 @@ make menuconfig
 LuCI -> Applications -> luci-app-campus-autologin
 ```
 
-#### 使用 `opkg` 的固件
-
-编译并安装生成的 `.ipk`：
+保存配置后先执行：
 
 ```sh
-make package/luci-app-campus-autologin/compile V=s
+make defconfig
+```
+
+然后编译插件：
+
+```sh
+make package/luci-app-campus-autologin/compile V=s -j$(nproc)
+```
+
+#### 使用 `opkg` 的固件
+
+对于仍使用 `opkg` 的固件，保持 `make menuconfig` 中的
+`Global build settings -> Use APK instead of OPKG to build distribution` 为关闭状态。编译完成后查找 `.ipk`：
+
+```sh
 IPK_PATH="$(find bin -type f -name 'luci-app-campus-autologin_*.ipk' | head -n 1)"
 test -n "$IPK_PATH"
 scp "$IPK_PATH" root@路由器地址:/tmp/
@@ -206,27 +236,29 @@ ssh root@路由器地址
 opkg install /tmp/luci-app-campus-autologin_*.ipk
 ```
 
-如果 `IPK_PATH` 为空，说明插件尚未成功编译；请先检查编译输出和目标架构。
+如果 `IPK_PATH` 为空，说明插件尚未成功编译；请检查编译输出、LuCI feed 和目标配置。
 
 #### 使用 `apk` 的固件
 
-编译并安装生成的 `.apk`：
+新版 OpenWrt 使用 `apk` 时，在 `make menuconfig` 的
+`Global build settings` 中启用 `Use APK instead of OPKG to build distribution`。OpenWrt 的 APK 包名使用连字符分隔版本号，不使用 IPK 的 `_all` 后缀。编译完成后查找 `.apk`：
 
 ```sh
-make package/luci-app-campus-autologin/compile V=s
-APK_PATH="$(find bin -type f -name 'luci-app-campus-autologin_*.apk' | head -n 1)"
+APK_PATH="$(find bin -type f -name 'luci-app-campus-autologin-*.apk' | head -n 1)"
 test -n "$APK_PATH"
 scp "$APK_PATH" root@路由器地址:/tmp/
 ssh root@路由器地址
-apk add --allow-untrusted /tmp/luci-app-campus-autologin_*.apk
+apk add --allow-untrusted /tmp/luci-app-campus-autologin-*.apk
 ```
 
-自编译的本地 `.apk` 通常没有发行版签名，因此需要 `--allow-untrusted`。如果使用的是已配置并信任的软件源，可以省略该参数。安装前可检查固件的包管理器和架构：
+自编译的本地 `.apk` 如果没有使用目标固件信任的签名密钥，安装时需要 `--allow-untrusted`。若在 OpenWrt 构建配置中启用了 `Cryptographically sign each package .apk file`，并且路由器信任对应公钥，则可以省略该参数。安装前可检查固件的包管理器和架构：
 
 ```sh
 command -v apk
 apk --print-arch
 ```
+
+`.apk` 的标准输出文件名类似 `luci-app-campus-autologin-1.0.0-r10.apk`；`.ipk` 的标准输出文件名类似 `luci-app-campus-autologin_1.0.0-r10_all.ipk`。两者都标记为无架构包，实际可安装性取决于固件的包管理器以及依赖包是否存在。
 
 ### 页面配置
 

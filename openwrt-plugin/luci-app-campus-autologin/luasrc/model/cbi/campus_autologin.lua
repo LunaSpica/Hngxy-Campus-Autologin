@@ -1,4 +1,6 @@
-local sys = require "luci.sys"
+local sys = require("luci.sys")
+local http = require("luci.http")
+local fs = require("nixio.fs")
 
 m = Map("campus_autologin", translate("湖南工学院校园网自动认证"), translate("配置校园网账号，并让路由器按手机端流程自动保持在线。"))
 
@@ -61,8 +63,9 @@ o = s:option(Value, "portal_url", translate("认证接口地址"))
 o.default = "http://10.255.224.4:801"
 o.rmempty = false
 
-function m.on_after_commit(self)
-	local cursor = require "luci.model.uci".cursor()
+function m.on_after_save(self)
+	local cursor = self.uci
+	cursor:commit("campus_autologin")
 	local enabled = cursor:get("campus_autologin", "main", "enabled")
 
 	if enabled == "1" then
@@ -71,6 +74,11 @@ function m.on_after_commit(self)
 	else
 		sys.call("/etc/init.d/campus-login disable >/dev/null 2>&1")
 		sys.call("/etc/init.d/campus-login stop >/dev/null 2>&1")
+	end
+
+	if enabled == "1" and http.formvalue("cbi.login") == "1" then
+		local output = sys.exec("/etc/init.d/campus-login force_login 2>&1") or ""
+		fs.writefile("/tmp/campus-autologin-last-login", output)
 	end
 end
 

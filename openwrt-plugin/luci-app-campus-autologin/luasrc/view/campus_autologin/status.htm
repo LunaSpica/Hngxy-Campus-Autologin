@@ -1,30 +1,59 @@
-<% local sys = require "luci.sys" %>
-<% local fs = require "nixio.fs" %>
-<% local status = sys.exec("/etc/init.d/campus-login status 2>&1") or "" %>
-<% local logs = sys.exec("logread | grep 'lua\\[' | tail -8 2>/dev/null") or "" %>
-<% local last_login = fs.readfile("/tmp/campus-autologin-last-login") or "" %>
-<% local login_result = luci.http.formvalue("login") %>
+<%
+local sys = require("luci.sys")
+local fs = require("nixio.fs")
+local status = sys.exec("/etc/init.d/campus-login status 2>&1") or ""
+local logs = sys.exec("logread | grep 'lua\\[' | tail -8 2>/dev/null") or ""
+local last_login = fs.readfile("/tmp/campus-autologin-last-login") or ""
+local other_logs = sys.exec("logread | grep -vi 'already online' | grep 'lua\\[' | tail -8 2>/dev/null") or ""
+%>
 
 <div class="cbi-section">
 	<h3><%:服务状态%></h3>
 	<div class="cbi-value">
 		<div class="cbi-value-field">
-			<strong><%=pcdata(status:gsub("%s+$", ""))%></strong>
+			<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+				<strong><%=pcdata(status:gsub("%s+$", ""))%></strong>
+				<button type="submit" name="cbi.login" value="1" class="cbi-button cbi-button-apply"><%:立即登录%></button>
+			</div>
 		</div>
 	</div>
-	<form method="post" action="<%=url('admin/services/campus-autologin/login')%>">
-		<input type="hidden" name="token" value="<%=token%>" />
-		<input type="submit" class="cbi-button cbi-button-apply" value="<%:立即登录%>" />
-	</form>
-	<% if login_result and last_login ~= "" then %>
+	<% if last_login ~= "" then %>
 	<div class="cbi-value-description"><pre><%=pcdata(last_login)%></pre></div>
 	<% end %>
 </div>
 
 <div class="cbi-section">
 	<h3><%:最近认证日志%></h3>
-	<pre style="white-space: pre-wrap"><%=pcdata(logs:gsub("%s+$", ""))%></pre>
+	<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;" role="tablist">
+		<button type="button" class="cbi-button cbi-button-apply" data-campus-log-tab="all" role="tab" aria-selected="true"><%:全部日志%></button>
+		<button type="button" class="cbi-button cbi-button-neutral" data-campus-log-tab="other" role="tab" aria-selected="false"><%:排除 already online%></button>
+	</div>
+	<pre id="campus-autologin-logs-all" style="white-space: pre-wrap"><%=pcdata(logs:gsub("%s+$", ""))%></pre>
+	<pre id="campus-autologin-logs-other" style="white-space: pre-wrap; display: none"><%=pcdata(other_logs:gsub("%s+$", ""))%></pre>
 </div>
+
+<script type="text/javascript">
+(function() {
+	var allLogs = document.getElementById("campus-autologin-logs-all");
+	var otherLogs = document.getElementById("campus-autologin-logs-other");
+	var tabs = document.querySelectorAll("[data-campus-log-tab]");
+
+	for (var i = 0; i < tabs.length; i++) {
+		tabs[i].addEventListener("click", function() {
+			var showAll = this.getAttribute("data-campus-log-tab") === "all";
+			allLogs.style.display = showAll ? "" : "none";
+			otherLogs.style.display = showAll ? "none" : "";
+
+			for (var j = 0; j < tabs.length; j++) {
+				var active = tabs[j] === this;
+				tabs[j].classList.toggle("cbi-button-apply", active);
+				tabs[j].classList.toggle("cbi-button-neutral", !active);
+				tabs[j].setAttribute("aria-selected", active ? "true" : "false");
+			}
+		});
+	}
+})();
+</script>
 
 <div class="cbi-section">
 	<p><%:项目地址：%><a href="https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin" target="_blank" rel="noreferrer">https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin</a></p>

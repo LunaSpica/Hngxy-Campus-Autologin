@@ -3,6 +3,8 @@
 USE_PROCD=1
 START=99
 STOP=10
+EXTRA_COMMANDS="force_login"
+EXTRA_HELP="\tforce_login\tRun one forced authentication attempt"
 
 load_legacy_config() {
 	[ -r /etc/campus-login.conf ] || return 1
