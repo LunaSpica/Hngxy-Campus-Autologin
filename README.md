@@ -258,7 +258,7 @@ command -v apk
 apk --print-arch
 ```
 
-`.apk` 的标准输出文件名类似 `luci-app-campus-autologin-1.0.0-r10.apk`；`.ipk` 的标准输出文件名类似 `luci-app-campus-autologin_1.0.0-r10_all.ipk`。两者都标记为无架构包，实际可安装性取决于固件的包管理器以及依赖包是否存在。
+`.apk` 的标准输出文件名类似 `luci-app-campus-autologin-1.0.0-r12.apk`；`.ipk` 的标准输出文件名类似 `luci-app-campus-autologin_1.0.0-r12_all.ipk`。两者都标记为无架构包，实际可安装性取决于固件的包管理器以及依赖包是否存在。
 
 ### 页面配置
 
@@ -270,6 +270,8 @@ apk --print-arch
 4. 将“轮询检测间隔”设为 `30` 秒，按需调整；不建议低于 10 秒。
 5. 点击“保存并应用”。启用自动认证后，插件会配置并启动 `campus-login` 服务。
 6. 页面下方可以查看服务状态和最近认证日志；“立即登录”可以手动触发一次认证。
+
+日志页面的“全部日志”选项卡读取 OpenWrt 的 `logread`，受系统环形日志缓冲区大小限制；“排除 already online”选项卡读取独立文件 `/tmp/campus-autologin-other.log`，最多保留约 128 KB 的最新非 `already online` 日志。服务重启不会清空该文件，但路由器重启后 `/tmp` 会清空，因此更新插件或重启服务后才会开始记录新的独立日志，之前已经被 `logread` 覆盖的日志无法恢复。
 
 插件使用 procd 常驻服务，支持开机自启动。
 

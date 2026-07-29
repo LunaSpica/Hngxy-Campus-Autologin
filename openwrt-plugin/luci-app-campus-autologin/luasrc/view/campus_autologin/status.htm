@@ -2,9 +2,12 @@
 local sys = require("luci.sys")
 local fs = require("nixio.fs")
 local status = sys.exec("/etc/init.d/campus-login status 2>&1") or ""
-local logs = sys.exec("logread | grep 'lua\\[' | tail -8 2>/dev/null") or ""
+local logs = sys.exec("logread | grep 'lua\\[' | tail -100 2>/dev/null") or ""
 local last_login = fs.readfile("/tmp/campus-autologin-last-login") or ""
-local other_logs = sys.exec("logread | grep -vi 'already online' | grep 'lua\\[' | tail -8 2>/dev/null") or ""
+local other_logs = fs.readfile("/tmp/campus-autologin-other.log") or ""
+if other_logs == "" then
+	other_logs = sys.exec("logread | grep -vi 'already online' | grep 'lua\\[' | tail -100 2>/dev/null") or ""
+end
 %>
 
 <div class="cbi-section">
@@ -28,8 +31,8 @@ local other_logs = sys.exec("logread | grep -vi 'already online' | grep 'lua\\['
 		<button type="button" class="cbi-button cbi-button-apply" data-campus-log-tab="all" role="tab" aria-selected="true"><%:全部日志%></button>
 		<button type="button" class="cbi-button cbi-button-neutral" data-campus-log-tab="other" role="tab" aria-selected="false"><%:排除 already online%></button>
 	</div>
-	<pre id="campus-autologin-logs-all" style="white-space: pre-wrap"><%=pcdata(logs:gsub("%s+$", ""))%></pre>
-	<pre id="campus-autologin-logs-other" style="white-space: pre-wrap; display: none"><%=pcdata(other_logs:gsub("%s+$", ""))%></pre>
+	<pre id="campus-autologin-logs-all" style="white-space: pre-wrap; max-height: 360px; overflow-y: auto; overflow-x: auto;"><%=pcdata(logs:gsub("%s+$", ""))%></pre>
+	<pre id="campus-autologin-logs-other" style="white-space: pre-wrap; max-height: 360px; overflow-y: auto; overflow-x: auto; display: none"><%=pcdata(other_logs:gsub("%s+$", ""))%></pre>
 </div>
 
 <script type="text/javascript">

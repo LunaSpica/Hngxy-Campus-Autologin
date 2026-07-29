@@ -22,6 +22,8 @@ local USER_AGENT = DEVICE_MODE == "mobile"
 local FORCE_LOGIN = os.getenv("CAMPUS_FORCE_LOGIN") == "1"
 local ONCE = os.getenv("CAMPUS_ONCE") == "1"
 local AES_KEY = "5c1d5ad4dea0e8dd"
+local OTHER_LOG_PATH = "/tmp/campus-autologin-other.log"
+local OTHER_LOG_MAX_BYTES = 128 * 1024
 
 math.randomseed(os.time())
 
@@ -268,8 +270,47 @@ local function request_jsonp(base, path, params, js_version)
 end
 
 local function log(message)
-    io.stdout:write(os.date("[%Y-%m-%d %H:%M:%S] ") .. message .. "\n")
+    local line = os.date("[%Y-%m-%d %H:%M:%S] ") .. message .. "\n"
+    io.stdout:write(line)
     io.stdout:flush()
+
+    if message == "already online" then
+        return
+    end
+
+    local output = io.open(OTHER_LOG_PATH, "a")
+    if output then
+        output:write(line)
+        output:close()
+    end
+
+    local input = io.open(OTHER_LOG_PATH, "r")
+    if not input then
+        return
+    end
+
+    local size = input:seek("end")
+    if not size or size <= OTHER_LOG_MAX_BYTES then
+        input:close()
+        return
+    end
+
+    input:seek("set", size - OTHER_LOG_MAX_BYTES)
+    local recent = input:read("*a") or ""
+    input:close()
+
+    local first_line_end = string.find(recent, "\n", 1, true)
+    if first_line_end then
+        recent = string.sub(recent, first_line_end + 1)
+    end
+
+    local temporary = OTHER_LOG_PATH .. ".tmp"
+    local trimmed = io.open(temporary, "w")
+    if trimmed then
+        trimmed:write(recent)
+        trimmed:close()
+        os.rename(temporary, OTHER_LOG_PATH)
+    end
 end
 
 local function build_payload(ip, mac, rcn, is_page_new, login_method)
