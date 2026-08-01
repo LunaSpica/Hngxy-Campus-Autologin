@@ -39,6 +39,7 @@
 | 手机端 | `,1,` | `terminal_type=2`、`login_t=4`、手机 User-Agent |
 | 电脑端 | `,0,` | `terminal_type=1`、`login_t=0`、电脑 User-Agent |
 
+手机端和电脑端分别占用不同的在线设备名额。
 
 ## Windows 使用
 
@@ -147,6 +148,8 @@ logread | grep 'lua\['
 
 ## LuCI 图形化插件
 
+当前插件版本为 `1.0.0-r22`。安装后只需在 LuCI 页面填写账号、密码和终端类型并点击“保存并应用”，插件会自动启用、启动或重启认证服务，无需手动执行初始化命令。
+
 ### 直接安装 Release
 
 从 [Releases](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin/releases/latest) 下载最新的 LuCI 插件安装包。根据路由器固件使用的包管理器选择 `.ipk` 或 `.apk` 文件；两种格式不能混用。这个插件是无架构包，但仍需确认固件使用的包管理器：
@@ -175,7 +178,7 @@ ssh root@路由器地址
 apk add --allow-untrusted /tmp/luci-app-campus-autologin-*.apk
 ```
 
-Release 中的本地 `.apk` 通常没有发行版签名，因此安装时需要 `--allow-untrusted`。
+Release 中的本地 `.apk` 通常没有发行版签名，因此安装时需要 `--allow-untrusted`。`.ipk` 只能交给 `opkg`，`.apk` 只能交给新版 OpenWrt 的 `apk`，不能只修改文件扩展名后混用。
 
 ### 编译插件
 
@@ -217,11 +220,14 @@ LuCI -> Applications -> luci-app-campus-autologin
 make defconfig
 ```
 
-然后编译插件：
+然后清理旧产物并编译插件：
 
 ```sh
+make package/luci-app-campus-autologin/clean
 make package/luci-app-campus-autologin/compile V=s -j$(nproc)
 ```
+
+执行 `clean` 可以避免 `bin/` 中的旧版本被误认为本次产物。插件的 Lua、模板和脚本不包含目标 CPU 的本机二进制，因此构建结果标记为无架构包；仍应使用与目标固件版本匹配的 SDK，以保证 LuCI 和包管理器格式兼容。
 
 #### 使用 `opkg` 的固件
 
@@ -258,7 +264,7 @@ command -v apk
 apk --print-arch
 ```
 
-`.apk` 的标准输出文件名类似 `luci-app-campus-autologin-1.0.0-r12.apk`；`.ipk` 的标准输出文件名类似 `luci-app-campus-autologin_1.0.0-r12_all.ipk`。两者都标记为无架构包，实际可安装性取决于固件的包管理器以及依赖包是否存在。
+当前版本的标准输出文件名为 `luci-app-campus-autologin-1.0.0-r22.apk` 和 `luci-app-campus-autologin_1.0.0-r22_all.ipk`。两者都标记为无架构包，实际可安装性取决于固件的包管理器以及 `lua`、`luci-base`、`luci-lua-runtime`、`uclient-fetch` 等依赖是否存在。OpenWrt 构建系统会自动生成 APK 所需的 `/lib/apk/packages/luci-app-campus-autologin.list` 文件，不应在打包后手动删除。
 
 ### 页面配置
 
@@ -266,10 +272,12 @@ apk --print-arch
 
 1. 填写“校园网账号”和“校园网密码”。账号不要重复填写运营商后缀。
 2. 在“登录方式”中选择校园网、中国联通、中国移动或中国电信。若学校页面使用其他后缀，可选择自定义后缀。
-3. 在“终端类型”中选择“模拟手机端登录”或“模拟电脑端登录”。路由器需要占用手机在线名额时选择手机端。
+3. 在“终端类型”中选择“模拟手机端登录”或“模拟电脑端登录”。手机端和电脑端分别占用不同的在线设备名额。
 4. 将“轮询检测间隔”设为 `30` 秒，按需调整；不建议低于 10 秒。
 5. 点击“保存并应用”。启用自动认证后，插件会配置并启动 `campus-login` 服务。
 6. 页面下方可以查看服务状态和最近认证日志；“立即登录”可以手动触发一次认证。
+
+页面已适配手机浏览器：账号和密码输入框不会超出屏幕，“启用自动认证”复选框与标题保持同一行，服务状态、立即登录按钮和日志选项卡会按可用宽度排列。
 
 日志页面的“全部日志”选项卡读取 OpenWrt 的 `logread`，受系统环形日志缓冲区大小限制；“排除 already online”选项卡读取独立文件 `/tmp/campus-autologin-other.log`，最多保留约 128 KB 的最新非 `already online` 日志。服务重启不会清空该文件，但路由器重启后 `/tmp` 会清空，因此更新插件或重启服务后才会开始记录新的独立日志，之前已经被 `logread` 覆盖的日志无法恢复。
 

@@ -2,7 +2,7 @@ local sys = require("luci.sys")
 local http = require("luci.http")
 local fs = require("nixio.fs")
 
-m = Map("campus_autologin", translate("湖南工学院校园网自动认证"), translate("配置校园网账号，并让路由器按手机端流程自动保持在线。"))
+m = Map("campus_autologin", translate("湖南工学院校园网自动认证"), translate("配置校园网账号，并让路由器模拟手机/电脑自动保持在线。"))
 
 s = m:section(NamedSection, "main", "campus_autologin", translate("认证配置"))
 s.addremove = false
@@ -27,7 +27,7 @@ o:value("mobile", translate("模拟手机端登录"))
 o:value("pc", translate("模拟电脑端登录"))
 o.default = "mobile"
 o.rmempty = false
-o.description = translate("手机端和电脑端分别占用不同的在线设备名额，请与实际使用的终端保持一致。")
+o.description = translate("手机端和电脑端分别占用不同的在线设备名额。")
 
 o = s:option(ListValue, "carrier", translate("登录方式"))
 o:value("campus", translate("校园网"))

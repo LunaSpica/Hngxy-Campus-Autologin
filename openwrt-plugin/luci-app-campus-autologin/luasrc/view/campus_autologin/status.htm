@@ -10,11 +10,132 @@ if other_logs == "" then
 end
 %>
 
+<style type="text/css">
+#cbi-campus_autologin-main {
+	padding-bottom: 18px;
+	margin-bottom: 18px;
+}
+
+.campus-autologin-log-tabs {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin: 8px 0 14px;
+	padding: 0 12px;
+}
+
+.campus-autologin-log-tabs .cbi-button {
+	max-width: 100%;
+}
+
+.campus-autologin-status-actions {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+	box-sizing: border-box;
+	padding: 0 12px 16px 0;
+}
+
+@media screen and (max-width: 600px) {
+	.cbi-map .cbi-value,
+	.cbi-map .cbi-value-title,
+	.cbi-map .cbi-value-field {
+		display: block !important;
+		float: none !important;
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
+		box-sizing: border-box;
+	}
+
+	.cbi-map .cbi-value {
+		overflow: hidden;
+	}
+
+	.cbi-map .cbi-value-field {
+		margin: 0 !important;
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+		white-space: nowrap;
+	}
+
+	.cbi-map .cbi-value-field input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(.cbi-input-password),
+	.cbi-map .cbi-value-field select,
+	.cbi-map .cbi-value-field textarea {
+		display: block;
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
+		box-sizing: border-box;
+	}
+
+	#cbi-campus_autologin-main-enabled {
+		display: grid !important;
+		grid-template-columns: minmax(0, auto) minmax(44px, 1fr);
+		align-items: start;
+		column-gap: 16px;
+		overflow: visible;
+	}
+
+	#cbi-campus_autologin-main-enabled > .cbi-value-title {
+		width: auto !important;
+		max-width: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		line-height: 20px;
+	}
+
+	#cbi-campus_autologin-main-enabled > .cbi-value-field {
+		width: auto !important;
+		max-width: 100% !important;
+		min-width: 44px !important;
+		overflow: visible;
+		white-space: normal;
+	}
+
+	#cbi-campus_autologin-main .control-group {
+		display: flex !important;
+		align-items: stretch;
+		gap: 4px;
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0;
+		box-sizing: border-box;
+	}
+
+	#cbi-campus_autologin-main .control-group > .cbi-input-password {
+		flex: 1 1 auto;
+		display: block !important;
+		width: auto !important;
+		max-width: none !important;
+		min-width: 0 !important;
+		margin: 0 !important;
+		box-sizing: border-box;
+	}
+
+	#cbi-campus_autologin-main .control-group > .cbi-input-password + .cbi-button {
+		flex: 0 0 40px;
+		width: 40px !important;
+		max-width: 40px !important;
+		min-width: 40px !important;
+		margin: 0 !important;
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+		box-sizing: border-box;
+	}
+
+	.campus-autologin-status-actions {
+		padding-bottom: 16px;
+	}
+}
+</style>
+
 <div class="cbi-section">
 	<h3><%:服务状态%></h3>
 	<div class="cbi-value">
 		<div class="cbi-value-field">
-			<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+			<div class="campus-autologin-status-actions">
 				<strong><%=pcdata(status:gsub("%s+$", ""))%></strong>
 				<button type="submit" name="cbi.login" value="1" class="cbi-button cbi-button-apply"><%:立即登录%></button>
 			</div>
@@ -27,7 +148,7 @@ end
 
 <div class="cbi-section">
 	<h3><%:最近认证日志%></h3>
-	<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;" role="tablist">
+	<div class="campus-autologin-log-tabs" role="tablist">
 		<button type="button" class="cbi-button cbi-button-apply" data-campus-log-tab="all" role="tab" aria-selected="true"><%:全部日志%></button>
 		<button type="button" class="cbi-button cbi-button-neutral" data-campus-log-tab="other" role="tab" aria-selected="false"><%:排除 already online%></button>
 	</div>
