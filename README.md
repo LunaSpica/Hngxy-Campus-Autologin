@@ -146,11 +146,9 @@ logread | grep 'lua\['
 
 ## LuCI 图形化插件
 
-安装后只需在 LuCI 页面填写账号、密码和终端类型并点击“保存并应用”，插件会自动启用、启动或重启认证服务，无需手动执行初始化命令。
-
 ### 直接安装 Release
 
-从 [Releases](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin/releases/latest) 下载最新的 LuCI 插件安装包。根据路由器固件使用的包管理器选择 `.ipk` 或 `.apk` 文件；两种格式不能混用。这个插件是无架构包，但仍需确认固件使用的包管理器：
+从 [Releases](https://github.com/LunaSpica/HNIT-CampusNetwork-Autologin/releases/latest) 下载最新的 LuCI 插件安装包。根据路由器固件使用的包管理器选择 `.ipk` 或 `.apk` 文件：
 
 ```sh
 # opkg 固件
