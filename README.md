@@ -180,9 +180,7 @@ Release 中的本地 `.apk` 通常没有发行版签名，因此安装时需要 
 
 #### 编译环境
 
-建议在 Linux 或 WSL2 中编译，并使用与目标路由器固件相同版本或同一分支的 OpenWrt SDK/完整源码。SDK 不需要重新编译整个固件，只编译插件即可；完整源码和 SDK 都需要能访问 LuCI feed。
-
-在 Debian/Ubuntu 构建主机上，至少准备 OpenWrt 所需的基础工具：
+建议在 Linux 或 WSL2 中编译，并使用与目标路由器固件相同版本或同一分支的 OpenWrt SDK/完整源码。准备 OpenWrt 所需的基础工具：
 
 ```sh
 sudo apt update
@@ -223,11 +221,9 @@ make package/luci-app-campus-autologin/clean
 make package/luci-app-campus-autologin/compile V=s -j$(nproc)
 ```
 
-
 #### 使用 `opkg` 的固件
 
-对于仍使用 `opkg` 的固件，保持 `make menuconfig` 中的
-`Global build settings -> Use APK instead of OPKG to build distribution` 为关闭状态。编译完成后查找 `.ipk`：
+保持 `make menuconfig` 中的`Global build settings -> Use APK instead of OPKG to build distribution` 为关闭状态。编译完成后查找 `.ipk`：
 
 ```sh
 IPK_PATH="$(find bin -type f -name 'luci-app-campus-autologin_*.ipk' | head -n 1)"
