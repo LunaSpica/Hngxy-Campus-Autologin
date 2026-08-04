@@ -1,7 +1,8 @@
 # 湖南工学院校园网自动认证
 
+<img width="2439" height="1488" alt="image" src="https://github.com/user-attachments/assets/7d423225-668f-4d7d-93ca-964769c31df7" />
+
 适用于湖南工学院润泽 Dr.COM/ePortal 校园网的自动认证项目，包含 Windows 客户端、OpenWrt 手动部署版本和 LuCI 图形化插件。程序默认每 30 秒检查一次网络状态，掉线后自动重新认证；OpenWrt 服务支持开机自启动。LuCI 插件提供预编译的 `.ipk` 和 `.apk` 包，也可以从源码编译。
-![Uploading image.png…]()
 
 
 ## 目录结构
